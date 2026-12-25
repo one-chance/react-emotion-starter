@@ -3,6 +3,8 @@
   "plugins": ["typescript", "react", "jsx-a11y", "import", "oxc", "unicorn"],
   "categories": { "correctness": "error" },
   "rules": {
+    "typescript/no-deprecated": "error",
+    "typescript/consistent-type-imports": "error",
     "import/no-duplicates": "error",
     "import/namespace": ["error", { "allowComputed": true }],
     "react/rules-of-hooks": "error",

@@ -1,6 +1,7 @@
 {
   "name": "react-emotion-starter",
-  "version": "2.0.0",
+  "version": "2.1.0",
+  "private": true,
   "description": "Starter kit to easily create SPA based on react and emotion.",
   "keywords": [
     "boilerplate",
@@ -25,11 +26,11 @@
   "scripts": {
     "dev": "vite --open",
     "build": "pnpm run typecheck && vite build",
-    "lint": "oxlint --deny-warnings && oxfmt --check",
+    "lint": "oxlint --type-aware --deny-warnings && oxfmt --check",
     "preview": "vite preview",
-    "prepublishOnly": "pnpm run build",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
-    "format": "oxfmt --write"
+    "format": "oxfmt --write",
+    "build:cli": "pnpm build && node scripts/build-cli.js"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -49,6 +50,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },

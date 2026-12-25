@@ -1,75 +1,85 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { Flex, Icon, Text } from '@components/shared';
-import { Sizes } from '@styles/index';
+import { Button, Flex, Icon, Text } from '@components/shared';
+import type { Dimension } from '@styles/index';
 
 type SelectProps = {
   name: string;
   children: ReactNode;
-  maxHeight?: keyof typeof Sizes | number;
+  maxHeight?: Dimension;
   disabled?: boolean;
 };
 
-export default function Select(props: SelectProps) {
-  return <SelectMenu key={props.name} {...props} />;
-}
-
-function SelectMenu({
+export default function Select({
   name,
   children,
   maxHeight,
   disabled,
-  ...props
 }: SelectProps) {
   const selectRef = useRef<HTMLDivElement>(null);
-  const optionsRef = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [openedFor, setOpenedFor] = useState<string | null>(null);
+  const isOpen = !disabled && openedFor === name;
 
   useEffect(() => {
-    const autoClose = (e: CustomEvent<MouseEvent>) => {
+    if (!isOpen) return;
+    const autoClose = (event: PointerEvent) => {
       if (
-        !selectRef.current?.contains(e.target as Node) &&
-        !optionsRef.current?.contains(e.target as Node)
-      ) {
-        e.stopPropagation();
-        setIsOpen(false);
-      }
+        event.target instanceof Node &&
+        !selectRef.current?.contains(event.target)
+      )
+        setOpenedFor(null);
     };
+    document.addEventListener('pointerdown', autoClose);
+    return () => document.removeEventListener('pointerdown', autoClose);
+  }, [isOpen]);
 
-    window.addEventListener(`mousedown`, autoClose as EventListener);
-
-    return () => {
-      window.removeEventListener(`mousedown`, autoClose as EventListener);
-    };
-  }, []);
+  const close = () => {
+    setOpenedFor(null);
+    trigger.current?.focus();
+  };
 
   return (
     <Flex
       ref={selectRef}
       css={{ position: 'relative', userSelect: 'none', width: '100%' }}
       direction="column"
-      pointer
-      onClick={() => {
-        if (!disabled) setIsOpen(!isOpen);
+      onKeyDown={event => {
+        if (isOpen && event.key === 'Escape') {
+          event.preventDefault();
+          close();
+        }
+      }}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setOpenedFor(null);
       }}
     >
-      <Flex
+      <Button
+        ref={trigger}
+        type="button"
+        aria-expanded={isOpen}
+        disabled={disabled}
+        onClick={() => setOpenedFor(isOpen ? null : name)}
         background="white"
         border="text-color"
-        css={{ padding: '0 8px', lineHeight: '40px' }}
-        gap={16}
-        justifyContent="between"
+        css={{
+          padding: '0 8px',
+          lineHeight: '40px',
+          gap: 16,
+          justifyContent: 'space-between',
+        }}
         radius={4}
-        {...props}
       >
         <Text color="black">{name}</Text>
         <Icon color="black" name={isOpen ? 'arrowUp' : 'arrowDown'} size={16} />
-      </Flex>
+      </Button>
 
       {isOpen && (
         <Flex
-          ref={optionsRef}
+          onClick={close}
           background="white"
           css={{
             position: 'absolute',

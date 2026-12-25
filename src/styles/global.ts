@@ -1,5 +1,7 @@
 import { css } from '@emotion/react';
 
+import { colorVariables, Colors } from './tokens';
+
 export const globalStyle = css`
   * {
     box-sizing: border-box;
@@ -11,24 +13,7 @@ export const globalStyle = css`
   }
 
   :root {
-    --color-primary: #775da6;
-    --color-secondary: #196a73;
-    --color-black: #000000;
-    --color-white: #ffffff;
-    --color-gray: gray;
-    --color-green: green;
-    --color-red: red;
-    --color-dim: #0000004d;
-
-    --color-black-900: #191919;
-    --color-black-800: #202020;
-    --color-black-700: #484848;
-    --color-black-600: #666666;
-    --color-black-500: #808080;
-    --color-black-400: #999999;
-    --color-black-300: #b2b2b2;
-    --color-black-200: #cccccc;
-    --color-black-100: #e6e6e6;
+    ${colorVariables}
   }
 
   body {
@@ -37,25 +22,27 @@ export const globalStyle = css`
   }
 
   #root {
-    min-width: 100vw;
+    width: 100%;
     min-height: 100vh;
     display: flex;
     position: relative;
   }
 
   html[color-theme='light'] {
-    background-color: #ffffff;
+    color-scheme: light;
+    background-color: ${Colors.background};
 
-    --background-color: #ffffff;
-    --text-color: var(--color-black);
-    --icon-color: var(--color-black);
+    --background-color: ${Colors.white};
+    --text-color: ${Colors.black};
+    --icon-color: ${Colors.black};
   }
 
   html[color-theme='dark'] {
-    background-color: #202020;
+    color-scheme: dark;
+    background-color: ${Colors.background};
 
-    --background-color: #202020;
-    --text-color: var(--color-white);
-    --icon-color: var(--color-white);
+    --background-color: ${Colors['black-800']};
+    --text-color: ${Colors.white};
+    --icon-color: ${Colors.white};
   }
 `;

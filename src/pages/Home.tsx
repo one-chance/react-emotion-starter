@@ -1,4 +1,4 @@
-import { CSSObject } from '@emotion/react';
+import type { CSSObject } from '@emotion/react';
 import { useTranslation } from 'react-i18next';
 
 import { Flex, Image, Link, Text } from '@components/shared';
@@ -57,8 +57,8 @@ export default function Home() {
           </Link>
 
           <Link
-            aria-label="vite iste"
-            href="https://vitejs.dev"
+            aria-label="vite site"
+            href="https://vite.dev"
             minWidth={isMobile ? 64 : 96}
           >
             <Image alt="Vite" css={logoCSS} src="/logo/vite.svg" />
@@ -96,7 +96,7 @@ export default function Home() {
           width={isMobile ? 120 : 140}
           center
         >
-          Github
+          GitHub
         </Link>
       </Flex>
     </Flex>

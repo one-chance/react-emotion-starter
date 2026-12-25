@@ -1,121 +1,91 @@
-import { CSSObject } from '@emotion/react';
-import { ComponentPropsWithRef, forwardRef, useState } from 'react';
+import { useId, type ComponentProps } from 'react';
 
 import { Flex, Icon, Input, Label, Text } from '@components/shared';
-import { Colors } from '@styles/index';
+import { Colors, type ColorToken } from '@styles/index';
 
-type TextFieldProps = ComponentPropsWithRef<typeof Input> & {
+type TextFieldProps = ComponentProps<typeof Input> & {
   as: 'underlined' | 'outlined';
   placeholder: string;
-  border: keyof typeof Colors;
-  background?: keyof typeof Colors;
-  color?: keyof typeof Colors;
+  border: ColorToken;
   error?: string;
   correct?: boolean;
 };
 
-const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
-  (
-    {
-      as,
-      placeholder,
-      background,
-      border,
-      color,
-      error,
-      correct,
-      ...props
-    }: TextFieldProps,
-    ref,
-  ) => {
-    const [isFocused, setIsFocused] = useState(false);
-    const isEntered = isFocused || (props.value && props.value !== '');
+export default function TextField({
+  as,
+  placeholder,
+  background,
+  border,
+  error,
+  correct,
+  ...props
+}: TextFieldProps) {
+  const generatedId = useId();
+  const id = props.id ?? generatedId;
+  const outlined = as === 'outlined';
+  const describedBy = [props['aria-describedby'], error && `${id}-error`]
+    .filter(Boolean)
+    .join(' ');
 
-    const wrapperCSS: CSSObject = {
-      backgroundColor:
-        Colors[background as keyof typeof Colors] || 'transparent',
-      position: 'relative',
-      ...(as === 'underlined' && {
-        borderBottom: `1px solid ${
-          isFocused ? Colors[border as keyof typeof Colors] : 'gray'
-        }`,
-        padding: '10px 0',
-        marginTop: `10px`,
-      }),
-      ...(as === 'outlined' && {
-        marginTop: '16px',
-        border: `1px solid ${
-          isFocused ? Colors[border as keyof typeof Colors] : 'gray'
-        }`,
-        borderRadius: '4px',
-      }),
-    };
-
-    return (
-      <Flex direction="column">
-        <Flex
-          css={wrapperCSS}
-          onBlur={() => setIsFocused(false)}
-          onClick={() => setIsFocused(true)}
+  return (
+    <Flex direction="column">
+      <Flex
+        css={{
+          position: 'relative',
+          backgroundColor: background && Colors[background],
+          ...(outlined
+            ? { marginTop: 16, border: '1px solid gray', borderRadius: 4 }
+            : {
+                marginTop: 10,
+                padding: '10px 0',
+                borderBottom: '1px solid gray',
+              }),
+          ':focus-within': {
+            borderColor: Colors[border],
+            '& label': { color: Colors[border] },
+          },
+          '&:focus-within label, &:has(input:not(:placeholder-shown)) label': {
+            transform: outlined
+              ? 'scale(.8) translate(-10px, -40px)'
+              : 'scale(.8) translateY(-30px)',
+          },
+        }}
+      >
+        <Label
+          htmlFor={id}
+          color="gray"
+          css={{
+            position: 'absolute',
+            top: outlined ? 12 : 10,
+            left: outlined ? 10 : 0,
+            lineHeight: '20px',
+            transformOrigin: 'bottom left',
+            transition: 'transform 0.3s cubic-bezier(.4,0,.2,1)',
+          }}
         >
-          <Label
-            color={isFocused ? border : 'gray'}
-            css={{
-              position: 'absolute',
-              top: 10,
-              left: 0,
-              lineHeight: `20px`,
-              transformOrigin: `bottom left`,
-              transition: `transform 0.3s cubic-bezier(.4,0,.2,1)`,
-              ...(as === 'underlined' && {
-                top: 10,
-                left: 0,
-                transform: isEntered ? `scale(.8) translateY(-30px)` : 'none',
-              }),
-              ...(as === 'outlined' && {
-                top: 12,
-                left: 10,
-                transform: isEntered
-                  ? `scale(.8) translate(-10px, -40px)`
-                  : 'none',
-              }),
-            }}
-          >
-            {placeholder}
-          </Label>
-
-          <Input
-            ref={ref}
-            color={color}
-            css={{
-              padding: 0,
-              ...(as === 'outlined' && {
-                padding: '8px',
-                borderColor: isFocused
-                  ? Colors[border as keyof typeof Colors]
-                  : 'gray',
-                borderRadius: '4px',
-              }),
-            }}
-            minHeight={as === 'underlined' ? 16 : 40}
-            {...props}
-          />
-
-          {correct && <Icon color="green" name="correct" size={16} />}
-        </Flex>
-
-        {props.value !== '' && error && (
-          <Text
-            color="red"
-            css={{ marginTop: '8px', lineHeight: 1, minHeight: 0 }}
-            size="small"
-          >
-            {error}
-          </Text>
-        )}
+          {placeholder}
+        </Label>
+        <Input
+          minHeight={outlined ? 40 : 16}
+          padding={outlined ? '8px' : '0'}
+          aria-invalid={!!error}
+          {...props}
+          placeholder=" "
+          id={id}
+          aria-describedby={describedBy || undefined}
+        />
+        {correct && <Icon color="green" name="correct" size={16} />}
       </Flex>
-    );
-  },
-);
-
-export default TextField;
+      {error && (
+        <Text
+          id={`${id}-error`}
+          color="red"
+          css={{ marginTop: 8, lineHeight: 1, minHeight: 0 }}
+          size="small"
+        >
+          {error}
+        </Text>
+      )}
+    </Flex>
+  );
+}

@@ -1,35 +1,27 @@
-import { useEffect, useState } from 'react';
+import { atom, useAtom } from 'jotai';
+import { useSyncExternalStore } from 'react';
+
+type Theme = 'light' | 'dark';
+
+const saved = localStorage.getItem('theme');
+const preference = atom<Theme | null>(
+  saved === 'dark' || saved === 'light' ? saved : null,
+);
+const media = window.matchMedia('(prefers-color-scheme: dark)');
+const subscribe = (notify: () => void) => {
+  media.addEventListener('change', notify);
+  return () => media.removeEventListener('change', notify);
+};
 
 export const useTheme = () => {
-  const [theme, setTheme] = useState(() => {
-    const storageTheme = localStorage.getItem('theme');
-    const systemTheme = window.matchMedia('(prefers-color-scheme: light)')
-      .matches
-      ? 'light'
-      : 'dark';
-
-    return storageTheme ?? systemTheme;
-  });
-
-  useEffect(() => {
-    const themeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-    const handleThemeChange = (e: MediaQueryListEvent) => {
-      setTheme(e.matches ? 'dark' : 'light');
-    };
-
-    themeMediaQuery.addEventListener('change', handleThemeChange);
-
-    return () => {
-      themeMediaQuery.removeEventListener('change', handleThemeChange);
-    };
-  }, []);
+  const [override, setOverride] = useAtom(preference);
+  const dark = useSyncExternalStore(subscribe, () => media.matches);
+  const theme = override ?? (dark ? 'dark' : 'light');
 
   const toggleTheme = () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light';
-    setTheme(newTheme);
-    document.documentElement.setAttribute('color-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
+    const next = theme === 'light' ? 'dark' : 'light';
+    setOverride(next);
+    localStorage.setItem('theme', next);
   };
 
   return { theme, toggleTheme };

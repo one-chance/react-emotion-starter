@@ -1,30 +1,29 @@
-import { CSSObject } from '@emotion/react';
-
 import * as Icons from '@assets/index';
-import { Colors } from '@styles/index';
+import { Colors, type ColorToken } from '@styles/index';
 
 export type IconProps = {
-  name: string;
+  name: keyof typeof Icons;
   size: number;
-  color: keyof typeof Colors;
-  border?: keyof typeof Colors;
+  color: ColorToken;
+  border?: ColorToken;
   radius?: number;
 };
 
 export default function Icon({ name, size, color, border, radius }: IconProps) {
-  const icon = Icons[name as keyof typeof Icons];
-
-  const css: CSSObject = {
-    display: `inline-block`,
-    width: size,
-    height: size,
-    color: Colors[color as keyof typeof Colors] || 'black',
-    ...(border && {
-      border: '1px solid',
-      borderColor: Colors[border as keyof typeof Colors] || 'black',
-    }),
-    ...(radius && { borderRadius: `${radius}px` }),
-  };
-
-  return <span css={css}>{icon}</span>;
+  return (
+    <span
+      aria-hidden="true"
+      css={{
+        display: 'inline-block',
+        width: size,
+        height: size,
+        color: Colors[color],
+        border: border && `1px solid ${Colors[border]}`,
+        borderRadius: radius,
+        '& svg': { width: '100%', height: '100%' },
+      }}
+    >
+      {Icons[name]}
+    </span>
+  );
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 
 import { Button, Flex, Icon } from '@components/shared';
@@ -15,13 +16,14 @@ export default function Pagination({
   margin,
   padding,
 }: PaginationProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { search } = useLocation();
 
   const movePage = (_page: number) => {
     const searchParams = new URLSearchParams(search);
     searchParams.set('page', _page.toString());
-    navigate(`?${searchParams.toString()}`);
+    void navigate(`?${searchParams.toString()}`);
   };
 
   const getPageNumbers = () => {
@@ -50,6 +52,7 @@ export default function Pagination({
       padding={padding}
     >
       <Button
+        aria-label={t('actions.previous')}
         disabled={currentPage === 1}
         onClick={() => movePage(Math.max(1, currentPage - 5))}
       >
@@ -59,6 +62,7 @@ export default function Pagination({
       {pageList.map((pageNumber: number) => (
         <Button
           key={pageNumber}
+          aria-current={currentPage === pageNumber ? 'page' : undefined}
           background={currentPage === pageNumber ? 'primary' : undefined}
           border="primary"
           color="text-color"
@@ -72,6 +76,7 @@ export default function Pagination({
       ))}
 
       <Button
+        aria-label={t('actions.next')}
         disabled={totalPage < 5 || currentPage === totalPage}
         onClick={() => movePage(Math.min(totalPage, currentPage + 5))}
       >

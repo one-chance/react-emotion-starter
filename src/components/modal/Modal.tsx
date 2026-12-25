@@ -1,7 +1,8 @@
-import { ComponentProps, ReactNode, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { Flex } from '@components/shared';
+
+import Dialog from './Dialog';
 
 type ModalProps = ComponentProps<typeof Flex> & {
   modalId: string;
@@ -15,54 +16,20 @@ export default function Modal({
   children,
   ...props
 }: ModalProps) {
-  const handleContentClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-
-  useEffect(() => {
-    const handleOverlayClick = () => {
-      onClose(modalId);
-    };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        handleOverlayClick();
-      }
-    };
-
-    document.body.style.overflow = 'hidden';
-    document.body.addEventListener('keydown', handleEscape);
-
-    return () => {
-      document.body.style.overflow = '';
-      document.body.removeEventListener('keydown', handleEscape);
-    };
-  }, [modalId, onClose]);
-
-  return createPortal(
-    <Flex
-      alignItems="center"
-      background="dim"
-      direction="column"
-      id={`${modalId}-overlay`}
-      justifyContent="center"
-      role="presentation"
-      zIndex={1000}
-      fixed
-      noScrollbar
-      onClick={() => onClose(modalId)}
+  return (
+    <Dialog
+      modalId={modalId}
+      label={props['aria-label'] ?? modalId}
+      onDismiss={() => onClose(modalId)}
     >
       <Flex
-        css={{ overflowY: 'auto' }}
         direction="column"
         id={`${modalId}-content`}
         padding="20px"
-        onClick={handleContentClick}
         {...props}
       >
         {children}
       </Flex>
-    </Flex>,
-    document.getElementById(`root-modal`)!,
+    </Dialog>
   );
 }

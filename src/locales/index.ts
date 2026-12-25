@@ -4,12 +4,15 @@ import { initReactI18next } from 'react-i18next';
 
 import { ko, en } from './languages';
 
-i18n
+i18n.on('languageChanged', language => {
+  document.documentElement.lang = i18n.resolvedLanguage ?? language;
+});
+
+void i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    // for all options read: https://www.i18next.com/overview/configuration-options
-    // debug: true,
+    supportedLngs: ['en', 'ko'],
     fallbackLng: {
       'ko-KR': ['ko'],
       'en-US': ['en'],

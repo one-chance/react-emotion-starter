@@ -1,5 +1,11 @@
 {
   "home": {
     "description": "React 애플리케이션을 생성하기 위한 최소한의 설정을 제공합니다.\nEmotion으로 스타일링된 공통 컴포넌트들이 구축되어 있습니다."
+  },
+  "actions": {
+    "language": "언어 변경",
+    "theme": "테마 전환",
+    "previous": "이전 페이지 그룹",
+    "next": "다음 페이지 그룹"
   }
 }

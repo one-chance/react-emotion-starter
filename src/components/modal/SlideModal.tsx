@@ -1,13 +1,14 @@
 import {
-  ComponentProps,
-  ReactNode,
+  type ComponentProps,
+  type ReactNode,
   useEffect,
   useEffectEvent,
   useState,
 } from 'react';
-import { createPortal } from 'react-dom';
 
 import { Flex } from '@components/shared';
+
+import Dialog from './Dialog';
 
 type SlideModalProps = ComponentProps<typeof Flex> & {
   modalId: string;
@@ -25,85 +26,43 @@ export default function SlideModal({
   distance,
   ...props
 }: SlideModalProps) {
-  const [isMoved, setIsMoved] = useState(false);
-
-  const handleOverlayClick = () => {
-    setIsMoved(false);
-    setTimeout(() => onClose(modalId), 500);
-  };
-
-  const handleContentClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-
-  const closeOnEscape = useEffectEvent(handleOverlayClick);
-
+  const [closing, setClosing] = useState(false);
+  const finish = useEffectEvent(() => onClose(modalId));
+  const duration = 300;
   useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        closeOnEscape();
-      }
-    };
+    if (!closing) return;
+    const timer = window.setTimeout(() => finish(), duration);
+    return () => window.clearTimeout(timer);
+  }, [closing]);
 
-    const frame = requestAnimationFrame(() => setIsMoved(true));
+  const vertical = position === 'top' || position === 'bottom';
+  const offset =
+    position === 'top' || position === 'left' ? -distance : distance;
+  const outside = vertical
+    ? `translateY(${offset}px)`
+    : `translateX(${offset}px)`;
 
-    document.body.style.overflow = 'hidden';
-    document.body.addEventListener('keydown', handleEscape);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      document.body.style.overflow = '';
-      document.body.removeEventListener('keydown', handleEscape);
-    };
-  }, []);
-
-  return createPortal(
-    <Flex
-      background="dim"
-      direction="column"
-      id={`${modalId}-overlay`}
-      role="presentation"
-      zIndex={1000}
-      fixed
-      noScrollbar
-      onClick={handleOverlayClick}
+  return (
+    <Dialog
+      modalId={modalId}
+      label={props['aria-label'] ?? modalId}
+      onDismiss={() => setClosing(true)}
     >
       <Flex
         css={{
           position: 'fixed',
-          ...(position === 'top' && {
-            left: 0,
-            right: 0,
-            top: isMoved ? 0 : `-${distance}px`,
-            transition: 'top 0.3s ease',
-          }),
-          ...(position === 'left' && {
-            top: 0,
-            bottom: 0,
-            left: isMoved ? 0 : `-${distance}px`,
-            transition: 'left 0.3s ease',
-          }),
-          ...(position === 'right' && {
-            top: 0,
-            bottom: 0,
-            right: isMoved ? 0 : `-${distance}px`,
-            transition: 'right 0.3s ease',
-          }),
-          ...(position === 'bottom' && {
-            left: 0,
-            right: 0,
-            bottom: isMoved ? 0 : `-${distance}px`,
-            transition: 'bottom 0.3s ease',
-          }),
+          ...(vertical ? { left: 0, right: 0 } : { top: 0, bottom: 0 }),
+          [position]: 0,
+          transform: closing ? outside : 'none',
+          transition: `transform ${duration}ms ease`,
+          '@starting-style': { transform: outside },
         }}
         direction="column"
         id={`${modalId}-content`}
-        onClick={handleContentClick}
         {...props}
       >
         {children}
       </Flex>
-    </Flex>,
-    document.getElementById(`root-modal`)!,
+    </Dialog>
   );
 }

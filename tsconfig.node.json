@@ -6,7 +6,9 @@
     "moduleResolution": "bundler",
     "types": ["node"],
     "strict": true,
-    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": true,
+    "forceConsistentCasingInFileNames": true,
     "noEmit": true
   },
   "include": ["vite.config.ts"]

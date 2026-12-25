@@ -1,5 +1,5 @@
-import { CSSObject, jsx } from '@emotion/react';
-import { ComponentProps } from 'react';
+import type { CSSObject } from '@emotion/react';
+import type { ComponentProps } from 'react';
 
 type ImageProps = ComponentProps<'img'> & {
   ratio?: string;
@@ -8,6 +8,7 @@ type ImageProps = ComponentProps<'img'> & {
 };
 
 export default function Image({
+  alt = '',
   ratio,
   margin,
   padding,
@@ -19,5 +20,5 @@ export default function Image({
     ...(padding && { padding }),
   };
 
-  return jsx('img', { css, ...props });
+  return <img alt={alt} css={css} {...props} />;
 }

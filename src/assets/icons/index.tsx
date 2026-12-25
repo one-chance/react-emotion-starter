@@ -1,4 +1,4 @@
-import { Svg } from '@components/shared';
+import Svg from '@components/shared/media/Svg';
 
 // Icon은 24x24의 크기를 기준으로 추출하여 저장한다.
 // All icons are extracted based on 24x24 size.

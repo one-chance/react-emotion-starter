@@ -1,5 +1,11 @@
 {
   "home": {
     "description": "It provides a minimal setup for creating a react application.\nAlso includes common components styled with Emotion."
+  },
+  "actions": {
+    "language": "Change language",
+    "theme": "Toggle theme",
+    "previous": "Previous page group",
+    "next": "Next page group"
   }
 }

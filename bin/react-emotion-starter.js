@@ -1,48 +1,61 @@
 #!/usr/bin/env node
 
-import { execSync } from 'child_process';
-import fs from 'fs';
-import path from 'path';
+import { execFileSync } from 'node:child_process';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, join, resolve } from 'node:path';
 
-const projectName = process.argv[2];
-if (!projectName) {
-  console.error('Please provide a project name.');
+const target = process.argv[2];
+if (!target) {
+  console.error('Usage: react-emotion-starter <project-directory>');
   process.exit(1);
 }
 
-const projectPath = path.join(process.cwd(), projectName);
-const git_repo = 'https://github.com/one-chance/react-emotion-starter';
+const directory = resolve(target);
+const name = basename(directory)
+  .toLowerCase()
+  .replace(/[^a-z0-9._-]+/g, '-');
+if (
+  !/^[a-z0-9]/.test(name) ||
+  name.length > 214 ||
+  ['node_modules', 'favicon.ico'].includes(name)
+) {
+  console.error('Please choose a valid project directory name.');
+  process.exit(1);
+}
 
 try {
-  fs.mkdirSync(projectPath);
-} catch (err) {
-  if (err.code === 'EEXIST') {
-    console.log(
-      `The file ${projectName} already exist in the current directory, please give it another name.`,
-    );
+  mkdirSync(directory);
+  const template = new URL('../template/', import.meta.url);
+  if (existsSync(template)) {
+    cpSync(template, directory, { recursive: true });
   } else {
-    console.log(err);
+    // Running the CLI directly from a source checkout.
+    const { createTemplate } = await import('../scripts/template.js');
+    createTemplate(directory);
   }
-  process.exit(1);
+  renameSync(join(directory, 'gitignore'), join(directory, '.gitignore'));
+  renameSync(join(directory, 'lock.yaml'), join(directory, 'pnpm-lock.yaml'));
+  const file = join(directory, 'package.json');
+  const pkg = JSON.parse(readFileSync(file, 'utf8'));
+  writeFileSync(file, JSON.stringify({ ...pkg, name }, null, 2) + '\n');
+  execFileSync('pnpm', ['install', '--frozen-lockfile'], {
+    cwd: directory,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
+  console.log(`Created ${name}. Run pnpm dev in ${directory}.`);
+} catch (error) {
+  console.error(
+    error.code === 'EEXIST'
+      ? `Directory already exists: ${directory}`
+      : error.message,
+  );
+  process.exitCode = 1;
 }
-
-async function main() {
-  try {
-    console.log('Downloading files...');
-    execSync(`git clone --depth 1 ${git_repo} ${projectPath}`);
-
-    process.chdir(projectPath);
-
-    console.log('Installing dependencies...');
-    execSync('pnpm install --frozen-lockfile', { stdio: 'inherit' });
-
-    await fs.promises.rm('./.git', { recursive: true, force: true });
-    await fs.promises.rm(path.join(projectPath, 'bin'), { recursive: true });
-
-    console.log('The installation is done, this is ready to use !');
-  } catch (error) {
-    console.error(error);
-    process.exitCode = 1;
-  }
-}
-main();

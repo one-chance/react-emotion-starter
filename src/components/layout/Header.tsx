@@ -5,7 +5,7 @@ import { Box, Button, Flex, Icon, NavLink } from '@components/shared';
 import { useTheme } from '@hooks/index';
 
 export default function Header() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const { language } = i18n;
   const { theme, toggleTheme } = useTheme();
 
@@ -15,26 +15,25 @@ export default function Header() {
   const [showLanguage, setShowLanguage] = useState(false);
 
   const changeLanguage = (lang: string) => {
-    i18n.changeLanguage(lang);
+    void i18n.changeLanguage(lang);
+    buttonRef.current?.focus();
     setShowLanguage(false);
   };
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    if (!showLanguage) return;
+    const handleClickOutside = (event: PointerEvent) => {
       if (
-        wrapperRef.current &&
-        !wrapperRef.current.contains(event.target as Node) &&
-        buttonRef.current &&
-        !buttonRef.current.contains(event.target as Node)
+        event.target instanceof Node &&
+        !wrapperRef.current?.contains(event.target)
       ) {
         setShowLanguage(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
+    document.addEventListener('pointerdown', handleClickOutside);
+    return () =>
+      document.removeEventListener('pointerdown', handleClickOutside);
+  }, [showLanguage]);
 
   return (
     <Box
@@ -57,9 +56,25 @@ export default function Header() {
         </NavLink>
 
         <Flex alignItems="center" gap={8}>
-          <Flex direction="row" justifyContent="end">
+          <Flex
+            ref={wrapperRef}
+            direction="row"
+            justifyContent="end"
+            onKeyDown={event => {
+              if (event.key === 'Escape' && showLanguage) {
+                setShowLanguage(false);
+                buttonRef.current?.focus();
+              }
+            }}
+            onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget))
+                setShowLanguage(false);
+            }}
+          >
             <Button
               ref={buttonRef}
+              aria-label={t('actions.language')}
+              aria-expanded={showLanguage}
               height={36}
               width={36}
               onClick={() => setShowLanguage(!showLanguage)}
@@ -69,7 +84,6 @@ export default function Header() {
 
             {showLanguage && (
               <Flex
-                ref={wrapperRef}
                 background="background"
                 border="black-200"
                 css={{ position: 'absolute', marginTop: '36px' }}
@@ -99,7 +113,13 @@ export default function Header() {
             )}
           </Flex>
 
-          <Button height={36} radius={4} width={36} onClick={toggleTheme}>
+          <Button
+            aria-label={t('actions.theme')}
+            height={36}
+            radius={4}
+            width={36}
+            onClick={toggleTheme}
+          >
             <Icon
               color="icon-color"
               name={theme === 'dark' ? 'lightMode' : 'darkMode'}

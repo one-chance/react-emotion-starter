@@ -1,5 +1,5 @@
-import { CSSObject, jsx } from '@emotion/react';
-import { ComponentProps } from 'react';
+import type { CSSObject } from '@emotion/react';
+import type { ComponentProps } from 'react';
 
 type SvgProps = ComponentProps<'svg'> & {
   width?: number;
@@ -27,14 +27,16 @@ export default function Svg({
     ...(padding && { padding }),
   };
 
-  return jsx('svg', {
-    css,
-    viewBox,
-    focusable: false,
-    pointerevent: 'none',
-    width,
-    height,
-    fill: fill || 'currentColor',
-    ...props,
-  });
+  return (
+    <svg
+      css={css}
+      viewBox={viewBox}
+      focusable={false}
+      pointerEvents="none"
+      width={width}
+      height={height}
+      fill={fill ?? 'currentColor'}
+      {...props}
+    />
+  );
 }
