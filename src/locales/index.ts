@@ -1,11 +1,11 @@
 import i18n from 'i18next';
-import LanguaeDetector from 'i18next-browser-languagedetector';
+import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
 import { ko, en } from './languages';
 
 i18n
-  .use(LanguaeDetector)
+  .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     // for all options read: https://www.i18next.com/overview/configuration-options

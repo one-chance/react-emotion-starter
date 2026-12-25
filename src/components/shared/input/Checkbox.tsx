@@ -1,6 +1,5 @@
-import { ComponentProps, useState } from 'react';
-
 import { CSSObject } from '@emotion/react';
+import { ComponentProps, useState } from 'react';
 
 import { Flex, Icon, Input, Text } from '@components/shared';
 import { Colors, FontSizes } from '@styles/index';

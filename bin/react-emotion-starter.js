@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
+import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
 
 const projectName = process.argv[2];
 if (!projectName) {
@@ -34,14 +34,15 @@ async function main() {
     process.chdir(projectPath);
 
     console.log('Installing dependencies...');
-    execSync('npm install');
+    execSync('pnpm install --frozen-lockfile', { stdio: 'inherit' });
 
     await fs.promises.rm('./.git', { recursive: true, force: true });
     await fs.promises.rm(path.join(projectPath, 'bin'), { recursive: true });
 
     console.log('The installation is done, this is ready to use !');
   } catch (error) {
-    console.log(error);
+    console.error(error);
+    process.exitCode = 1;
   }
 }
 main();

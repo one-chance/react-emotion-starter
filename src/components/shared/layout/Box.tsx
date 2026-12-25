@@ -1,6 +1,5 @@
-import { ComponentPropsWithoutRef } from 'react';
-
 import { CSSObject, jsx } from '@emotion/react';
+import { ComponentPropsWithoutRef } from 'react';
 
 import { Colors, Sizes } from '@styles/index';
 

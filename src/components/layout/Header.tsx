@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-
 import { useTranslation } from 'react-i18next';
 
 import { Box, Button, Flex, Icon, NavLink } from '@components/shared';

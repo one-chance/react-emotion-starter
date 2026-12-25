@@ -1,5 +1,5 @@
 {
-    "home": {
-        "description": "It provides a minimal setup for creating a react application.\nAlso includes common components styled with Emotion."
-    }
+  "home": {
+    "description": "It provides a minimal setup for creating a react application.\nAlso includes common components styled with Emotion."
+  }
 }

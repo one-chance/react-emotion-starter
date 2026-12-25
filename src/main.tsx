@@ -1,8 +1,7 @@
+import { Provider } from 'jotai';
 import React from 'react';
-
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import { RecoilRoot } from 'recoil';
+import { BrowserRouter } from 'react-router';
 
 import './locales/index';
 import App from './App';
@@ -10,9 +9,9 @@ import App from './App';
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
-      <RecoilRoot>
+      <Provider>
         <App />
-      </RecoilRoot>
+      </Provider>
     </BrowserRouter>
   </React.StrictMode>,
 );

@@ -37,8 +37,7 @@ export default function Modal({
       document.body.style.overflow = '';
       document.body.removeEventListener('keydown', handleEscape);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [modalId, onClose]);
 
   return createPortal(
     <Flex

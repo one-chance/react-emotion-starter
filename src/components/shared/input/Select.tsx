@@ -10,7 +10,11 @@ type SelectProps = {
   disabled?: boolean;
 };
 
-export default function Select({
+export default function Select(props: SelectProps) {
+  return <SelectMenu key={props.name} {...props} />;
+}
+
+function SelectMenu({
   name,
   children,
   maxHeight,
@@ -39,10 +43,6 @@ export default function Select({
       window.removeEventListener(`mousedown`, autoClose as EventListener);
     };
   }, []);
-
-  useEffect(() => {
-    setIsOpen(false);
-  }, [name]);
 
   return (
     <Flex

@@ -1,16 +1,16 @@
-import { useRecoilState } from 'recoil';
+import { useAtom } from 'jotai';
 
 import { modalState } from '@states/index';
 
 export const useModal = () => {
-  const [modals, setModals] = useRecoilState(modalState);
+  const [modals, setModals] = useAtom(modalState);
 
   const openModal = (modalId: string) => {
-    setModals({ ...modals, [modalId]: true });
+    setModals(prev => ({ ...prev, [modalId]: true }));
   };
 
   const closeModal = (modalId: string) => {
-    setModals({ ...modals, [modalId]: false });
+    setModals(prev => ({ ...prev, [modalId]: false }));
   };
 
   const showModal = (modalId: string) => modals[modalId] || false;

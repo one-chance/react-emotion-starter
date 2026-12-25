@@ -1,6 +1,5 @@
-import { useRef, useEffect, useState } from 'react';
-
 import { CSSObject } from '@emotion/react';
+import { useRef, useEffect, useState } from 'react';
 
 import { Flex, Text } from '@components/shared';
 

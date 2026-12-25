@@ -6,16 +6,36 @@ This starter provides a minimal setup for creating a react application.
 
 ## Quick Start
 
+Use Node.js 22.22.0 or later and pnpm 12.30.1.
+
 ```
-npx react-emotion-starter my-app
+pnpm dlx react-emotion-starter my-app
 cd my-app
-npm run dev # or yarn dev
+pnpm dev
 ```
+
+For a local checkout, install the locked dependencies with pnpm.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+## Development
+
+- `pnpm lint` checks code with Oxlint and formatting with Oxfmt.
+- `pnpm format` formats files and sorts imports.
+- `pnpm typecheck` checks the app and Vite configuration.
+- `pnpm build` runs type checks and creates the production bundle in `dist/`.
+- `pnpm preview` serves the production build locally.
+
+Configure path aliases in `tsconfig.paths.json`. Vite reads them directly.
+For editor integration, enable the Oxc extension and use Oxfmt as the formatter.
 
 ## Tech Stack
 
-- React, TypeScirpt, Emotion, Recoil, Tanstack-Query
-- React Router, ESLint, Prettier, Vite, I18next
+- React 19, TypeScript 7, Emotion, Jotai, TanStack Query
+- React Router 8, Vite 8, i18next, Oxlint, Oxfmt
 
 ## Folder Structure
 

@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "oxc", "unicorn"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "import/no-duplicates": "error",
+    "import/namespace": ["error", { "allowComputed": true }],
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "react/no-unknown-property": ["error", { "ignore": ["css"] }]
+  },
+  "ignorePatterns": ["dist", "storybook-static", "build", ".swc"]
+}

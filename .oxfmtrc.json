@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "arrowParens": "avoid",
+  "singleQuote": true,
+  "printWidth": 80,
+  "sortImports": {
+    "internalPattern": [
+      "@apis/",
+      "@assets/",
+      "@components/",
+      "@constants/",
+      "@hooks/",
+      "@interfaces/",
+      "@locales/",
+      "@pages/",
+      "@routes/",
+      "@states/",
+      "@styles/",
+      "@utils/"
+    ],
+    "groups": [
+      ["builtin", "external"],
+      "internal",
+      ["parent", "sibling", "index"]
+    ]
+  },
+  "ignorePatterns": ["dist", "storybook-static", "build", "public", ".swc"]
+}

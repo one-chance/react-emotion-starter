@@ -1,8 +1,5 @@
-import { atom } from 'recoil';
+import { atom } from 'jotai';
 
 type ModalId = { [key: string]: boolean };
 
-export const modalState = atom<ModalId>({
-  key: 'modalState',
-  default: {},
-});
+export const modalState = atom<ModalId>({});

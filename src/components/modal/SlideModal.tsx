@@ -1,4 +1,10 @@
-import { ComponentProps, ReactNode, useEffect, useState } from 'react';
+import {
+  ComponentProps,
+  ReactNode,
+  useEffect,
+  useEffectEvent,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 import { Flex } from '@components/shared';
@@ -30,23 +36,25 @@ export default function SlideModal({
     e.stopPropagation();
   };
 
+  const closeOnEscape = useEffectEvent(handleOverlayClick);
+
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        handleOverlayClick();
+        closeOnEscape();
       }
     };
 
-    setIsMoved(true);
+    const frame = requestAnimationFrame(() => setIsMoved(true));
 
     document.body.style.overflow = 'hidden';
     document.body.addEventListener('keydown', handleEscape);
 
     return () => {
+      cancelAnimationFrame(frame);
       document.body.style.overflow = '';
       document.body.removeEventListener('keydown', handleEscape);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return createPortal(

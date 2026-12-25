@@ -1,6 +1,5 @@
-import { ComponentProps } from 'react';
-
 import { CSSObject, jsx } from '@emotion/react';
+import { ComponentProps } from 'react';
 
 type SvgProps = ComponentProps<'svg'> & {
   width?: number;

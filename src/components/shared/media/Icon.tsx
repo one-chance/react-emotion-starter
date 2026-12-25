@@ -12,7 +12,7 @@ export type IconProps = {
 };
 
 export default function Icon({ name, size, color, border, radius }: IconProps) {
-  const SVGIcon = () => Icons[name as keyof typeof Icons];
+  const icon = Icons[name as keyof typeof Icons];
 
   const css: CSSObject = {
     display: `inline-block`,
@@ -26,10 +26,5 @@ export default function Icon({ name, size, color, border, radius }: IconProps) {
     ...(radius && { borderRadius: `${radius}px` }),
   };
 
-  return (
-    // eslint-disable-next-line react/no-unknown-property
-    <span css={css}>
-      <SVGIcon />
-    </span>
-  );
+  return <span css={css}>{icon}</span>;
 }

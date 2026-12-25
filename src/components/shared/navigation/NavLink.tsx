@@ -1,5 +1,5 @@
 import { CSSObject } from '@emotion/react';
-import { Link, LinkProps } from 'react-router-dom';
+import { Link, LinkProps } from 'react-router';
 
 import { Colors, FontSizes, FontWeights, Sizes } from '@styles/index';
 
